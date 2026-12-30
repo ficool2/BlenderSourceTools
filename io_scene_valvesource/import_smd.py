@@ -1095,14 +1095,12 @@ class SmdImporter(bpy.types.Operator, Logger):
 
 			# register new QC variable
 			if line[0] == "$definevariable":
-				qc.vars[line[1]] = line[2].lower()
+				qc.vars[line[1].lower()] = line[2]
 				continue
 
 			# dir changes
 			if line[0] == "$pushd":
-				if line[1][-1] != "\\":
-					line[1] += "\\"
-				qc.dir_stack.append(line[1])
+				qc.dir_stack.append(normalisePath(line[1]))
 				continue
 			if line[0] == "$popd":
 				try:
@@ -1267,10 +1265,10 @@ class SmdImporter(bpy.types.Operator, Logger):
 				path = os.path.join(qc.root_filedir,normalisePath(line[1])) # special case: ignores dir stack
 
 				if not path.endswith(".qc") and not path.endswith(".qci"):
-					if os.path.exists(appendExt(path,".qci")):
-						path = appendExt(path,".qci")
-					elif os.path.exists(appendExt(path,".qc")):
-						path = appendExt(path,".qc")
+					if os.path.exists(appendExt(path,"qci")):
+						path = appendExt(path,"qci")
+					elif os.path.exists(appendExt(path,"qc")):
+						path = appendExt(path,"qc")
 				try:
 					self.readQC(path,False, doAnim, makeCamera, rotMode)
 				except IOError:
@@ -1647,8 +1645,8 @@ class SmdImporter(bpy.types.Operator, Logger):
 							deform_group_names.add(boneName)
 					
 					for face_set in DmeMesh["faceSets"]:
-						mat_path = face_set["material"]["mtlName"]
-						bpy.context.scene.vs.material_path = os.path.dirname(mat_path).replace("\\","/")
+						mat_path = face_set["material"]["mtlName"].replace("\\","/")
+						bpy.context.scene.vs.material_path = os.path.dirname(mat_path)
 						mat, mat_ind = self.getMeshMaterial(os.path.basename(mat_path))
 						face_loops = []
 						dmx_face = 0

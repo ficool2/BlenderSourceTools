@@ -289,7 +289,7 @@ class SmdExporter(bpy.types.Operator, Logger):
 		
 		print( "\nBlender Source Tools++: exporting {}".format(id.name) )
 				
-		subdir = subdir.lstrip("/") # don't want //s here!
+		subdir = subdir.replace("\\","/").lstrip("/") # don't want //s here!
 		
 		path = os.path.join(bpy.path.abspath(context.scene.vs.export_path), subdir)
 		if not os.path.exists(path):
